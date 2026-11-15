@@ -63,7 +63,6 @@ class Word:
 
 
 first = Word('hello')
-first
 print(first)
 second = Word('HELLO')
 print(f'first == second {first == second}')
