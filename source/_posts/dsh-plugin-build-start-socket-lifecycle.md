@@ -651,7 +651,26 @@ ctx.uiSession.provide({
 
 这一章成对记录职责相邻的 Remote 服务。每对单独成一节：先写共用约定，再分别写各自的方法，最后写边界和不能互相替代的部分。后文按同一结构追加。
 
-## sessionStore
+## host 包
+
+是 DSH 的宿主侧大脑，它不直接参与 Agent 的业务逻辑，而是专注于协议定义、API路由、宿主能力提供和前后端通信, 它让浏览器里看到的一切交互，都能安全、高效地映射到 Nodejs 宿主环境中执行
+
+- API 网关和协议代理, 作为所有客户端共享的API网关，它定义了前后端通信的协议约定，并提供宿主侧的实现
+- 宿主能力承载, 提供 Web 服务器、前端静态资源托管、目录选择器等基础宿主能力
+- 插件协作枢纽, 通过 ctx 上的服务于其它插件协作，而不是直接 import
+
+| 包 | 职责 |
+|---|---|
+| `apiProxy` | 共享宿主 API 网关和协议约定 (ctx.apiProxy) |
+| `webserver` | HTTP 路由载体 node:http (ctx.webServer) |
+| `frontend-static` | 占据回退席位的 SPA dist 服务器 |
+| `directory-picker` | 目录选择 seam (Service Definition) |
+| `directory-picker-native` | 原生 OS 目录选择器后端 |
+| `directory-picker-browse` | 应用内目录浏览器后端 |
+| `directory-picker-auto` | 宿主自适应选择器组合 |
+| `plugin-inventory` | Loader 插件状态的只读投影 |
+
+## session 包
 
 由 ctx.sessions 提供核心服务
 
