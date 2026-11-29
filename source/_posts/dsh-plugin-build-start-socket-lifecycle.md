@@ -87,6 +87,65 @@ Loader 对配置里的每一行 `import` 模块，取出导出之后调用 `ctx.
 4. Include 读空的 `cordis.yml`，打上补丁，对每一行 `ctx.plugin(模块)`。
 5. `web-startup` 等到 `cmdlineArgs`，`apply` 里 `provide('webStartup')`。`webserver` 因此能构造，并 `provide('webServer')`。
 
+### 插件配置
+
+插件配置的传入和解析遵循 从空根开始、按层叠加、整行替换 的机制, 配置树从空开始，依次应用 Bundle、Profile、Home、CLI等层的补丁，后层通过 id 寻址并覆盖前层的配置
+
+- Bundle, 随 npm 包分发的默认配置, 通常提供插件的基础结构和默认值
+- Profile, 用于定义当前运行形态(如 Web 或 headless)的特定配置, 位于 $DSH_HOME/profiles/\<name\>/cordis.patch.yml
+- Home，用于定义跨多个 Profile 共享的本机偏好, 位于 $DSH_HOME/cordis.patch.yml
+- CLI, 通过 --patch 参数传入, 进队本次启动生效
+
+自定义插件配置项
+
+```ts
+import { Context, Service } from '@deepseek-ai/cordis';
+import { defineTool } from '@deepseek-ai/dsh-tools';
+import Schema from '@deepseek-ai/schemastery';
+
+// 1. 定义插件元信息
+export name = 'my-dsh-plugin';
+export const inject = ['tools'];
+
+// 2. 定义配置项的 ts 接口
+export interface Config {
+  charsPerToken: number
+  defaultLanguage: 'zh' | 'es'
+  verbose: boolean
+}
+
+// 3. 定义同名的 schemastery 验证器
+export const Config: Schema<Config> = Schema.object({
+  charsPerToken: Schema.number().default(4).description('估算每个 token 对应的字符数'),
+  defaultLanguage: Schema.union(['zh', 'en']).default('zh').description('默认统计语言'),
+  verbose: Schema.boolean().default(false).description('是否输出详细日志')
+});
+
+// 4. 插件入口, 接收 ctx 和经过校验的 config
+export function apply(ctx: Context, config: Config) {
+  ctx.logger.info(`[${name}] 插件加载成功, 当前配置:`, config);
+
+  // 注册工具
+  ctx.tools.register(defineTool({
+    // ...
+  }));
+}
+
+// 继承 Service 类, 定义配置项
+export class MyService extends Service {
+  static inject = ['tools']
+  static Config: Schema<Config> = Schema.object({
+    // 定义 schemastery 验证器
+  })
+
+  constructor(ctx: Context, config: Config) {
+    super(ctx, 'myservice');
+    const resolved = config
+    // ...
+  }
+}
+```
+
 ### ctx.provide 和 Service
 
 - `ctx.provide(服务名, 值)` 这是一种底层的、命令式的注册方式, 可以在 apply 函数的任何位置调用, 甚至可以根据条件判断来决定是否注册。
