@@ -494,3 +494,26 @@ git rebase -i HEAD~n  # 交互式合并从当前 commit 开始的 n 个commit
 ```bash
 git notes add -m "This is a note" <object>;
 ```
+
+## 子仓库
+
+指针方式锁定子仓库版本
+  - .gitmodules
+
+1. 强制重置子模块，丢弃所有本地修改（-C 参数指定子模块路径，免去 cd 操作）
+
+```bash
+git -C <submodule-path> reset --hard
+```
+
+2. 清理子模块中未跟踪的文件（如编译产物、日志等）
+
+```bash
+git -C <submodule-path> clean -fd
+```
+
+3. 确保子模块与主仓库记录的 commit 完全对齐
+
+```bash
+git submodule update --init --recursive
+```
