@@ -109,6 +109,48 @@ CSS 媒体特性用于检测用户是否有将系统的主题色设置为**亮�
 - none 指定元素永远不会成为鼠标事件的 target, 当其后代元素的 pointer-events 属性指定其他值时, 鼠标事件可以指向后代元素
       例如: 页面上显示自定义水印效果不影响页面交互, 使用容器元素包含水印覆盖整个 body 将优先级设置为最高并设置此属性使容器元素不被鼠标事件选中
 
+### anchor() CSS 锚点定位
+
+让一个元素的定位，不再只依赖它的父元素，而是可以相对于页面上任意一个“锚点元素”的某条边或中心位置来摆放
+
+```css
+anchor(<anchor-name> <anchor-side>, <fallback>)
+```
+- \<anchor-name\>	锚点元素的名字，比如 --my-anchor, 可选
+- \<anchor-side\>	锚点的哪一边，比如 top、bottom、left、right、center、percent	必须
+- \<fallback\>	如果找不到锚点时使用的备用值	可选
+
+#### 三步使用
+
+1. 给“锚点元素”设置 anchor-name
+2. 给“要被定位的元素”设置 position-anchor: \<anchor-name\>, position: absolute 或 position: fixed
+3. 在 top / left / right / bottom / percent 这些位置属性里使用 anchor()
+
+```html
+<button class="btn">按钮</button>
+<div class="tip">这是提示框</div>
+<style>
+/* 给锚点元素定义名称 */
+.btn {
+  anchor-name: --my-btn;
+}
+/*
+  1. position 定义元素在文档中的定位方式
+  2. position-anchor 关联锚点元素
+  3. anchor() 定义被定位元素的位置, 可以配合 calc() 使用
+*/
+.tip {
+  position: absolute;
+  position-anchor: --my-btn;
+
+  top: calc(anchor(bottom) + 10px);  // 在锚点元素下方10像素位置
+  left: anchor(center);
+
+  transform: translateX(-50%);
+}
+</style>
+```
+
 ### 布局
 
 #### place-content
