@@ -253,6 +253,33 @@ git stash branch new-feature stash@{1}
 - git log --branches[=\<pattern\>]  # 限定分支范围
 - git log --tags[=\<pattern\>] # 限定标签范围
 
+#### 友好日期格式
+
+git 内置一个自然语言日期解析器，--since/--after/--until/--before 这几个时间筛选参数都能识别日期友好表达
+
+```bash
+<数量> <单位> ago  # 多个时间单位可以直接串联, git 会自动累加
+```
+
+- 数量: 数字，1 时可省略复数 s, 使用复数也能解析
+- 单位: second(s), minute(s), hour(s), day(s), week(s), month(s), year(s)
+- ago: 固定后缀，表示"之前"
+
+```bash
+git log --since="2 days 1 hour ago"
+git log --since="1 year, 2 months ago"
+git log --since="1 month 2 weeks 3 days 1 hour 1 second ago"
+```
+##### 其它自然语法
+
+```bash
+git log --since="noon"  # 今天中午
+git log --since="noon yesterday"  # 昨天中午
+git log --since="6am yesterday"  # 昨天早上 6 点
+git log --since="last friday"  # 上周五
+git log --since="July 5th"
+```
+
 ### diff
 
 - git diff [options] [commit [commit]] [--] [path...] # 比较指定文件的指定版本之间的不同
@@ -375,10 +402,10 @@ git rev-list [<options>] <commit>... [--] [<path>...]
 - -n \<n\>  限制输出的提交数量
 - \-\-max-count=\<n\>  限制输出的提交数量
 - \-\-skip=\<n\>  跳过指定数量的提交
-- \-\-since \<date\>  指定开始时间
-- \-\-until \<date\>  指定结束时间
-- \-\-after \<date\>  指定开始时间
-- \-\-before \<date\>  指定结束时间
+- \-\-since \<date\>  指定开始时间，见上方友好日期格式
+- \-\-until \<date\>  指定结束时间，见上方友好日期格式
+- \-\-after \<date\>  指定开始时间，见上方友好日期格式
+- \-\-before \<date\>  指定结束时间，见上方友好日期格式
 
 - \-\-merges   只显示合并后的提交
 - \-\-no-merges  不显示有一个以上父级的提交
