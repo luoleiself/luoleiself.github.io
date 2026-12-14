@@ -273,6 +273,7 @@ git log --since="1 month 2 weeks 3 days 1 hour 1 second ago"
 ##### 其它自然语言
 
 ```bash
+git log --since="today"  # 今天
 git log --since="noon"  # 今天中午
 git log --since="noon yesterday"  # 昨天中午
 git log --since="6am yesterday"  # 昨天早上 6 点
