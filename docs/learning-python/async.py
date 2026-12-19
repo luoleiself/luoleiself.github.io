@@ -1,21 +1,27 @@
 import asyncio
 import time
 
-'''
+"""
+并发执行不仅取决于协程内部有没有挂起点, 更取决于"事件循环里有没有其它就绪任务可以调度"
+挂起点 ≠ 并发
+可挂起(Suspendable)     协程内部有 await 真挂起点, 能主动让出控制权
+并发执行(Concurrent)    多个任务同时存在于事件循环中, 互相交替执行
+
 - async 定义协程函数, 直接调用时返回协程对象, 必须由 asyncio.run() 运行
 - await 可等待对象(Awaitables), 协程对象, Future 对象, Task 对象
-  - 直接 await 协程对象不会调度协程只是让出执行权, 需要包装成任务对象才会被调度
-- asyncio.create_task() 创建 Task 对象加入任务调度列表
-- asyncio.gather() 聚合多个协程对象或任务对象加入任务调度列表
+    - 只是让出控制权给事件循环, 并发执行要看事件循环中有没有其它就绪任务可以调度
+- asyncio.create_task() 把一个协程包装成 Task 立即调度到事件循环并发执行，并返回 Task，不等待它完成
+- asyncio.gather() 把多个 awaitable（协程，Task，Future）并发执行，并等待它们全部完成，按输入顺序返回结果列表
 - asyncio.wait() 等待任务列表全部完成
 - asyncio.run() 运行协程对象， 内部调用 asyncio.Runner() 创建事件循环上下文管理器
-  - asyncio.Runner() 创建事件循环上下文管理器
+    - asyncio.Runner() 创建事件循环上下文管理器
 - asyncio.TaskGroup() 创建任务组上下文管理器, 并等待组内的所有任务完成
 - asyncio.timeout(delay) 创建超时上下文管理器
 - asyncio.as_completed(fs) 创建一个迭代器, 用于迭代已完成的任务
+- asyncio.to_thread() 创建一个线程来运行给定的函数, 并返回一个 Future 对象
 async for 用于迭代异步可迭代对象 (实现了 __aiter__ 的对象), 只能用在 async 协程函数中, 否则报错
 async with 用于获取异步上下文管理器, 只能用在 async 协程函数中, 否则报错
-'''
+"""
 
 
 async def foo():
@@ -87,8 +93,9 @@ async def main():
 asyncio.run(main())
 print('-' * 10)
 print(r'''
-直接 await 协程对象不会调度协程只是让出执行权, 需要包装成任务对象才会被调度
-下面代码会按顺序输出结果 1, 2, 3, 4
+main 调用 await foo(), foo 开始执行, 遇到 await asyncio.sleep(2) 挂起, 让出控制权;
+事件循环发现整个程序中只有 main 这个任务, 而 main 正卡在 await foo() 处等待 foo 的结果.
+因此下面代码会按顺序输出结果 1, 2, 3, 4
 
 async def main():
     ret1 = await foo()

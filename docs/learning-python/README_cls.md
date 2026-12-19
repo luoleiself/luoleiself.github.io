@@ -477,8 +477,6 @@ print(f'u2.sex {u2.sex}')  # u2.sex  hello world
 
 - `__aiter__` 异步可迭代对象
 - `__anext__` 异步迭代器对象
-- `__aenter__` 绑定异步上下文中返回的结果到 as 子句中指定的目标
-- `__aexit__` 退出与此对象相关的运行时异步上下文
 
 ```python
 # 自定义异步迭代器
@@ -494,8 +492,12 @@ class Reader:
         if val == b'':
             raise StopAsyncIteration
         return val
+```
 
+- `__aenter__` 绑定异步上下文中返回的结果到 as 子句中指定的目标
+- `__aexit__` 退出与此对象相关的运行时异步上下文
 
+```python
 # 自定义异步上下文管理器
 import asyncio
 from contextlib import asynccontextmanager
@@ -534,6 +536,30 @@ async def main():
     async with async_context_manager() as manager:
         await do_something()
 
+
+asyncio.run(main())
+```
+
+- `__await__` 用于实现可等待对象的核心魔法函数, 必须返回一个迭代器
+    - python 异步模型的底层实现思路是状态机+迭代器, 本质上把当前协程的控制流委托给这个迭代器, 直到它执行完毕并产出最终结果
+
+```python
+import asyncio
+
+class DelayedResult:
+    def __init__(self, seconds, value):
+        self.seconds = seconds
+        self.value = value
+
+    def __await__(self):
+        # 核心技巧：直接返回另一个 awaitable（如协程）的 __await__ 迭代器
+        # 这样就把底层的挂起/恢复逻辑委托给了 asyncio.sleep
+        return asyncio.sleep(self.seconds, result=self.value).__await__()
+
+async def main():
+    # 因为 DelayedResult 实现了 __await__，所以可以直接 await
+    result = await DelayedResult(2, "Hello from custom awaitable!")
+    print(result)
 
 asyncio.run(main())
 ```
@@ -783,11 +809,13 @@ def greet(self):
 
 
 # type 创建 Person 类
-Person = type('Person', (), {
-    'species': 'human',
-    '__init__': __init__,
-    'greet': greet
-})
+Person = type(
+    'Person', (), {
+        'species': 'human',
+        '__init__': __init__,
+        'greet': greet
+    }
+)
 
 p2 = Person('Tom')
 p2.greet()
@@ -797,8 +825,11 @@ print('-' * 10)
 # 函数创建类
 def UpperMetaClass(class_name, class_bases, class_attrs):
     # 字典推导式将类属性非下划线开头的转换为大写
-    new_attrs = dict((key, value) if key.startswith('_') else (
-        key.upper(), value) for key, value in class_attrs.items())
+    new_attrs = dict(
+        (key, value) if key.startswith('_') else (
+            key.upper(), value
+        ) for key, value in class_attrs.items()
+    )
     return type(class_name, class_bases, new_attrs)
 
 
@@ -806,8 +837,11 @@ def UpperMetaClass(class_name, class_bases, class_attrs):
 class UpperMetaClass(type):
     def __new__(cls, class_name, class_bases, class_attrs):
         # 字典推导式将类属性非下划线开头的转换为大写
-        new_attrs = dict((key, value) if key.startswith('_') else (
-            key.upper(), value) for key, value in class_attrs.items())
+        new_attrs = dict(
+            (key, value) if key.startswith('_') else (
+                key.upper(), value
+            ) for key, value in class_attrs.items()
+        )
         return super().__new__(cls, class_name, class_bases, new_attrs)
 
 
